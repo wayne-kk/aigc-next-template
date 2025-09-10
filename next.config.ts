@@ -20,6 +20,22 @@ const nextConfig: NextConfig = {
       allowedOrigins: ['*'],
     },
   },
+  // 配置开发服务器
+  devIndicators: {
+    buildActivity: false,
+  },
+  // 禁用HMR以避免WebSocket问题
+  webpack: (config, { dev, isServer }) => {
+    if (dev && !isServer) {
+      // 禁用HMR
+      config.watchOptions = {
+        poll: 1000,
+        aggregateTimeout: 300,
+        ignored: /node_modules/,
+      };
+    }
+    return config;
+  },
   async headers() {
     return [
       {
@@ -36,6 +52,11 @@ const nextConfig: NextConfig = {
           {
             key: 'Access-Control-Allow-Headers',
             value: 'Content-Type, Authorization',
+          },
+          // 允许iframe嵌入
+          {
+            key: 'X-Frame-Options',
+            value: 'SAMEORIGIN',
           },
         ],
       },
